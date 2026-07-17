@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FM — Pâtisseries</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --noir: #0e0e0e;
+  --blanc: #f8f8f6;
+  --rouge: #c0392b;
+  --gris: #888;
+  --gris-clair: #e8e8e6;
+  --serif: 'Playfair Display', Georgia, serif;
+  --sans: 'Inter', system-ui, sans-serif;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--blanc); color: var(--noir); font-family: var(--sans); font-weight: 300; line-height: 1.6; }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 48px;
+  background: rgba(248,248,246,0.97);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--gris-clair);
+}
+.nav-logo { font-family: var(--serif); font-size: 1.2rem; color: var(--noir); text-decoration: none; letter-spacing: 0.02em; }
+.nav-logo span { color: var(--rouge); }
+.nav-right { display: flex; gap: 16px; align-items: center; }
+.nav-user { font-size: 0.78rem; color: var(--gris); letter-spacing: 0.06em; }
+.btn-sm {
+  display: inline-block; padding: 9px 20px;
+  font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase;
+  font-family: var(--sans); font-weight: 500; cursor: pointer;
+  border: none; text-decoration: none; transition: all 0.2s;
+}
+.btn-dark { background: var(--noir); color: var(--blanc); }
+.btn-dark:hover { background: var(--rouge); }
+.btn-outline { background: transparent; color: var(--noir); border: 1px solid var(--noir); }
+.btn-outline:hover { background: var(--noir); color: var(--blanc); }
+
+/* HERO - version non connecté */
+.hero-public {
+  padding-top: 65px;
+  min-height: 40vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-bottom: 48px;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+.hero-public h1 {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 400;
+  margin-top: 32px;
+  margin-bottom: 12px;
+}
+.hero-public h1 em { font-style: italic; color: var(--rouge); }
+.hero-public p { font-size: 0.9rem; color: var(--gris); max-width: 380px; }
+
+/* NOTICE ACCES */
+.acces-notice {
+  margin: 0 48px 48px;
+  padding: 18px 24px;
+  background: #f0f0ee;
+  border-left: 3px solid var(--rouge);
+  font-size: 0.85rem;
+  color: #555;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.acces-notice strong { color: var(--noir); }
+
+/* GRILLE PRODUITS */
+.produits-section { padding: 0 48px 96px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.card {
+  position: relative; overflow: hidden;
+  background: #111; cursor: default;
+}
+.card.clickable { cursor: pointer; }
+.card:first-child { grid-column: span 2; }
+.card img {
+  width: 100%; height: 380px;
+  object-fit: cover; display: block;
+  transition: transform 0.5s ease, opacity 0.4s;
+  opacity: 0.82;
+  filter: grayscale(15%);
+}
+.card:first-child img { height: 480px; }
+.card.clickable:hover img { transform: scale(1.03); opacity: 0.65; }
+
+/* Overlay produit - non connecté : juste le nom */
+.card-info {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 28px 24px 20px;
+  background: linear-gradient(transparent, rgba(14,14,14,0.88));
+  color: var(--blanc);
+}
+.card-nom { font-family: var(--serif); font-size: 1.25rem; font-weight: 400; margin-bottom: 4px; }
+.card-sous { font-size: 0.75rem; letter-spacing: 0.06em; color: #aaa; text-transform: uppercase; }
+
+/* Overlay connecté : prix + bouton */
+.card-prix {
+  display: none;
+  font-size: 0.85rem;
+  color: var(--rouge);
+  font-weight: 500;
+  margin-top: 8px;
+}
+.card-btn {
+  display: none;
+  margin-top: 12px;
+  background: var(--rouge);
+  color: var(--blanc);
+  border: none;
+  padding: 7px 16px;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-family: var(--sans);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.card-btn:hover { background: #a93226; }
+
+/* Connecté : afficher prix + bouton */
+body.logged-in .card.clickable { cursor: pointer; }
+body.logged-in .card-prix { display: block; }
+body.logged-in .card-btn { display: inline-block; }
+body.logged-in .acces-notice { display: none; }
+body.logged-in .hero-public p { display: none; }
+
+/* SECTION COMMANDE CONNECTÉ */
+.commande-bar {
+  display: none;
+  background: var(--noir);
+  color: var(--blanc);
+  padding: 20px 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+body.logged-in .commande-bar { display: flex; }
+.commande-bar p { font-size: 0.85rem; color: #aaa; }
+.commande-bar strong { color: var(--blanc); }
+.btn-wa {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: #25D366; color: white;
+  padding: 12px 24px;
+  font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase;
+  font-family: var(--sans); font-weight: 500;
+  cursor: pointer; border: none; text-decoration: none; transition: background 0.2s;
+}
+.btn-wa:hover { background: #1ebe5d; }
+
+/* MODALES */
+.overlay {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(14,14,14,0.72);
+  backdrop-filter: blur(4px);
+  align-items: center; justify-content: center;
+}
+.overlay.active { display: flex; }
+.modal {
+  background: var(--blanc);
+  width: min(440px, 92vw);
+  padding: 44px;
+  position: relative;
+}
+.modal-x {
+  position: absolute; top: 18px; right: 22px;
+  background: none; border: none; font-size: 1.4rem;
+  cursor: pointer; color: var(--gris); line-height: 1;
+}
+.modal-x:hover { color: var(--rouge); }
+.modal-eye {
+  font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--rouge); margin-bottom: 10px; font-weight: 500;
+}
+.modal-title { font-family: var(--serif); font-size: 1.7rem; font-weight: 400; margin-bottom: 24px; }
+.fg { margin-bottom: 18px; }
+.fg label {
+  display: block; font-size: 0.72rem; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--gris); margin-bottom: 7px; font-weight: 500;
+}
+.fg input, .fg textarea {
+  width: 100%; border: none; border-bottom: 2px solid var(--gris-clair);
+  padding: 10px 0; font-size: 0.92rem; font-family: var(--sans);
+  background: transparent; outline: none; transition: border-color 0.2s; color: var(--noir);
+}
+.fg input:focus, .fg textarea:focus { border-bottom-color: var(--rouge); }
+.fg textarea { resize: vertical; min-height: 72px; }
+.note-box {
+  font-size: 0.78rem; color: #555; margin-bottom: 20px;
+  padding: 10px 12px; background: #f0f0ee; border-left: 3px solid var(--rouge); line-height: 1.5;
+}
+.btn-full {
+  width: 100%; background: var(--noir); color: var(--blanc); border: none;
+  padding: 15px; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase;
+  font-family: var(--sans); font-weight: 500; cursor: pointer; transition: background 0.2s; margin-top: 4px;
+}
+.btn-full:hover { background: var(--rouge); }
+.success { display: none; text-align: center; padding: 8px 0; }
+.success.active { display: block; }
+.success .check { font-size: 2.4rem; margin-bottom: 14px; }
+.success h3 { font-family: var(--serif); font-size: 1.4rem; margin-bottom: 10px; }
+.success p { font-size: 0.85rem; color: var(--gris); line-height: 1.6; }
+
+/* Produits sélection dans modal commande */
+.prod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+.prod-item {
+  border: 1px solid var(--gris-clair); padding: 10px 12px;
+  cursor: pointer; transition: all 0.15s; font-size: 0.82rem;
+}
+.prod-item:hover { border-color: var(--rouge); }
+.prod-item.sel { border-color: var(--rouge); background: #fff5f4; }
+.prod-item input { display: none; }
+.prod-nom { font-weight: 500; margin-bottom: 2px; }
+.prod-prix { color: var(--rouge); font-size: 0.72rem; }
+
+/* Footer */
+footer {
+  background: var(--noir); color: #555;
+  padding: 32px 48px;
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.75rem; letter-spacing: 0.04em;
+}
+.f-logo { font-family: var(--serif); color: var(--blanc); font-size: 1rem; }
+.f-logo span { color: var(--rouge); }
+
+/* Responsive */
+@media (max-width: 768px) {
+  nav { padding: 14px 20px; }
+  .hero-public { padding-top: 70px; }
+  .produits-section, .acces-notice { padding-left: 20px; padding-right: 20px; margin-left: 0; margin-right: 0; }
+  .acces-notice { margin: 0 0 32px; }
+  .grid { grid-template-columns: 1fr; }
+  .card:first-child { grid-column: span 1; }
+  .card img, .card:first-child img { height: 260px; }
+  .commande-bar { padding: 16px 20px; flex-direction: column; align-items: flex-start; }
+  footer { flex-direction: column; gap: 10px; text-align: center; padding: 24px 20px; }
+  .modal { padding: 28px 18px; }
+  .prod-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo">FM<span>.</span></a>
+  <div class="nav-right">
+    <span class="nav-user" id="nav-user" style="display:none"></span>
+    <button class="btn-sm btn-outline" id="btn-logout" style="display:none" onclick="logout()">Déconnexion</button>
+    <button class="btn-sm btn-outline" onclick="openM('login')" id="btn-login">Connexion</button>
+    <button class="btn-sm btn-dark" onclick="openM('inscription')" id="btn-inscription">Demander l'accès</button>
+  </div>
+</nav>
+
+<!-- HERO PUBLIC -->
+<div class="hero-public">
+  <h1>Fait<em>.</em>Maison</h1>
+  <p id="hero-sub">Plateforme de commande privée. Demandez l'accès pour commander.</p>
+</div>
+
+<!-- NOTICE ACCÈS (visible uniquement non connecté) -->
+<div class="acces-notice" id="acces-notice">
+  <span><strong>Accès sur invitation.</strong> Créez un compte pour accéder aux prix et passer commande.</span>
+  <button class="btn-sm btn-dark" onclick="openM('inscription')">Demander l'accès</button>
+</div>
+
+<!-- PRODUITS -->
+<section class="produits-section">
+  <div class="grid">
+
+    <div class="card clickable" onclick="selProduit('Tarte Citron Meringuée')">
+      <img src="https://images.unsplash.com/photo-1519915028121-7d3463d20b13?w=900&q=80" alt="Tarte citron">
+      <div class="card-info">
+        <div class="card-nom">Tarte Citron Meringuée</div>
+        <div class="card-sous">Sablé breton · Crème citron · Meringue</div>
+        <div class="card-prix">Sur commande</div>
+        <button class="card-btn" onclick="event.stopPropagation();selProduit('Tarte Citron Meringuée')">Commander</button>
+      </div>
+    </div>
+
+    <div class="card clickable" onclick="selProduit('Mousse Chocolat')">
+      <img src="https://images.unsplash.com/photo-1511381939415-e44f15d03e6d?w=600&q=80" alt="Mousse chocolat">
+      <div class="card-info">
+        <div class="card-nom">Mousse Chocolat</div>
+        <div class="card-sous">Chocolat 75% · Par portion</div>
+        <div class="card-prix">3 € / portion</div>
+        <button class="card-btn" onclick="event.stopPropagation();selProduit('Mousse Chocolat')">Commander</button>
+      </div>
+    </div>
+
+    <div class="card clickable" onclick="selProduit('Sablé Breton (pack 3)')">
+      <img src="https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=600&q=80" alt="Sablé breton">
+      <div class="card-info">
+        <div class="card-nom">Sablé Breton</div>
+        <div class="card-sous">Beurre demi-sel · Pack de 3</div>
+        <div class="card-prix">2,50 € / pack</div>
+        <button class="card-btn" onclick="event.stopPropagation();selProduit('Sablé Breton (pack 3)')">Commander</button>
+      </div>
+    </div>
+
+    <div class="card clickable" onclick="selProduit('Brownie Pécan')">
+      <img src="https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=600&q=80" alt="Brownie">
+      <div class="card-info">
+        <div class="card-nom">Brownie Pécan</div>
+        <div class="card-sous">Double chocolat · Noix de pécan</div>
+        <div class="card-prix">15 €</div>
+        <button class="card-btn" onclick="event.stopPropagation();selProduit('Brownie Pécan')">Commander</button>
+      </div>
+    </div>
+
+    <div class="card clickable" onclick="selProduit('Croissant Amande')">
+      <img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=600&q=80" alt="Croissant amande">
+      <div class="card-info">
+        <div class="card-nom">Croissant Amande</div>
+        <div class="card-sous">Crème amandine maison</div>
+        <div class="card-prix">2,20 €</div>
+        <button class="card-btn" onclick="event.stopPropagation();selProduit('Croissant Amande')">Commander</button>
+      </div>
+    </div>
+
+    <div class="card clickable" onclick="selProduit('Madeleines (pack 6)')">
+      <img src="https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=600&q=80" alt="Madeleines">
+      <div class="card-info">
+        <div class="card-nom">Madeleines Citron</div>
+        <div class="card-sous">Beurre doux · Zestes frais · Pack de 6</div>
+        <div class="card-prix">2 €</div>
+        <button class="card-btn" onclick="event.stopPropagation();selProduit('Madeleines (pack 6)')">Commander</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- BARRE COMMANDE (connecté seulement) -->
+<div class="commande-bar">
+  <p><strong>Prêt à commander ?</strong> Sélectionnez vos produits ci-dessus ou passez votre commande directement.</p>
+  <button class="btn-wa" onclick="openM('commande')">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    Passer commande
+  </button>
+</div>
+
+<footer>
+  <div class="f-logo">FM<span>.</span></div>
+  <div>Portimão, Portugal</div>
+</footer>
+
+<!-- MODAL INSCRIPTION -->
+<div class="overlay" id="m-inscription">
+  <div class="modal">
+    <button class="modal-x" onclick="closeM('inscription')">×</button>
+    <div id="f-inscription">
+      <p class="modal-eye">Accès privé</p>
+      <h2 class="modal-title">Demander l'accès</h2>
+      <div class="note-box">Votre demande sera validée manuellement. Vous serez contacté par WhatsApp.</div>
+      <div class="fg"><label>Prénom</label><input type="text" id="i-prenom" placeholder="Votre prénom"></div>
+      <div class="fg"><label>Numéro WhatsApp</label><input type="tel" id="i-tel" placeholder="+351 9XX XXX XXX"></div>
+      <button class="btn-full" onclick="submitInscription()">Envoyer la demande</button>
+    </div>
+    <div class="success" id="s-inscription">
+      <div class="check">✓</div>
+      <h3>Demande envoyée</h3>
+      <p>Vous serez contacté par WhatsApp dès validation de votre accès.</p>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL LOGIN -->
+<div class="overlay" id="m-login">
+  <div class="modal">
+    <button class="modal-x" onclick="closeM('login')">×</button>
+    <div id="f-login">
+      <p class="modal-eye">Espace privé</p>
+      <h2 class="modal-title">Connexion</h2>
+      <div class="fg"><label>Prénom</label><input type="text" id="l-prenom" placeholder="Votre prénom"></div>
+      <div class="fg"><label>Code d'accès</label><input type="password" id="l-code" placeholder="Code reçu par WhatsApp"></div>
+      <div id="login-err" style="display:none;font-size:0.8rem;color:var(--rouge);margin-bottom:12px;">Code incorrect.</div>
+      <button class="btn-full" onclick="doLogin()">Se connecter</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL COMMANDE -->
+<div class="overlay" id="m-commande">
+  <div class="modal">
+    <button class="modal-x" onclick="closeM('commande')">×</button>
+    <p class="modal-eye">WhatsApp</p>
+    <h2 class="modal-title">Votre commande</h2>
+    <div class="prod-grid" id="prod-grid">
+      <label class="prod-item"><input type="checkbox" value="Tarte Citron Meringuée"><div class="prod-nom">Tarte Citron Meringuée</div><div class="prod-prix">Sur commande</div></label>
+      <label class="prod-item"><input type="checkbox" value="Mousse Chocolat"><div class="prod-nom">Mousse Chocolat</div><div class="prod-prix">3 € / portion</div></label>
+      <label class="prod-item"><input type="checkbox" value="Sablé Breton (pack 3)"><div class="prod-nom">Sablé Breton</div><div class="prod-prix">2,50 € / pack de 3</div></label>
+      <label class="prod-item"><input type="checkbox" value="Brownie Pécan"><div class="prod-nom">Brownie Pécan</div><div class="prod-prix">15 €</div></label>
+      <label class="prod-item"><input type="checkbox" value="Croissant Amande"><div class="prod-nom">Croissant Amande</div><div class="prod-prix">2,20 €</div></label>
+      <label class="prod-item"><input type="checkbox" value="Madeleines (pack 6)"><div class="prod-nom">Madeleines Citron</div><div class="prod-prix">2 € / pack de 6</div></label>
+    </div>
+    <div class="fg"><label>Précisions / quantités / date</label><textarea id="c-note" placeholder="Ex: 2 packs sablés, disponible jeudi soir..."></textarea></div>
+    <button class="btn-wa" style="width:100%;justify-content:center" onclick="envoyerWA()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Envoyer via WhatsApp
+    </button>
+  </div>
+</div>
+
+<script>
+// ── CONFIG — À MODIFIER ──
+const WA_NUMBER = '351XXXXXXXXX'; // Votre numéro sans +
+const ACCESS_CODE = 'VOTRECODE';  // Code simple à donner à vos clients validés
+
+// ── SESSION ──
+let currentUser = localStorage.getItem('fm_user') || null;
+if (currentUser) setLoggedIn(currentUser);
+
+function setLoggedIn(prenom) {
+  currentUser = prenom;
+  localStorage.setItem('fm_user', prenom);
+  document.body.classList.add('logged-in');
+  document.getElementById('nav-user').textContent = 'Bonjour ' + prenom;
+  document.getElementById('nav-user').style.display = 'inline';
+  document.getElementById('btn-logout').style.display = 'inline-block';
+  document.getElementById('btn-login').style.display = 'none';
+  document.getElementById('btn-inscription').style.display = 'none';
+  document.getElementById('hero-sub').textContent = 'Bonjour ' + prenom + ' — sélectionnez vos produits ci-dessous.';
+}
+
+function logout() {
+  localStorage.removeItem('fm_user');
+  currentUser = null;
+  document.body.classList.remove('logged-in');
+  document.getElementById('nav-user').style.display = 'none';
+  document.getElementById('btn-logout').style.display = 'none';
+  document.getElementById('btn-login').style.display = 'inline-block';
+  document.getElementById('btn-inscription').style.display = 'inline-block';
+  document.getElementById('hero-sub').textContent = 'Plateforme de commande privée. Demandez l\'accès pour commander.';
+}
+
+// ── MODALES ──
+function openM(id) { document.getElementById('m-'+id).classList.add('active'); document.body.style.overflow='hidden'; }
+function closeM(id) { document.getElementById('m-'+id).classList.remove('active'); document.body.style.overflow=''; }
+document.querySelectorAll('.overlay').forEach(el => {
+  el.addEventListener('click', e => { if(e.target===el){ el.classList.remove('active'); document.body.style.overflow=''; }});
+});
+
+// ── INSCRIPTION ──
+function submitInscription() {
+  const p = document.getElementById('i-prenom').value.trim();
+  const t = document.getElementById('i-tel').value.trim();
+  if (!p || !t) { alert('Merci de remplir tous les champs.'); return; }
+  const msg = encodeURIComponent('Demande accès\nPrénom : ' + p + '\nTél : ' + t);
+  window.open('https://wa.me/' + WA_NUMBER + '?text=' + msg, '_blank');
+  document.getElementById('f-inscription').style.display = 'none';
+  document.getElementById('s-inscription').classList.add('active');
+}
+
+// ── LOGIN ──
+function doLogin() {
+  const p = document.getElementById('l-prenom').value.trim();
+  const c = document.getElementById('l-code').value.trim();
+  document.getElementById('login-err').style.display = 'none';
+  if (!p) { alert('Entrez votre prénom.'); return; }
+  if (c !== ACCESS_CODE) { document.getElementById('login-err').style.display = 'block'; return; }
+  closeM('login');
+  setLoggedIn(p);
+}
+
+// ── SÉLECTION PRODUIT ──
+function selProduit(nom) {
+  if (!currentUser) { openM('inscription'); return; }
+  document.querySelectorAll('#prod-grid input').forEach(cb => {
+    if (cb.value === nom) { cb.checked = true; cb.closest('.prod-item').classList.add('sel'); }
+  });
+  openM('commande');
+}
+
+document.querySelectorAll('.prod-item').forEach(item => {
+  item.addEventListener('click', function() {
+    const cb = this.querySelector('input');
+    cb.checked = !cb.checked;
+    this.classList.toggle('sel', cb.checked);
+  });
+});
+
+// ── ENVOI WHATSAPP ──
+function envoyerWA() {
+  const produits = [];
+  document.querySelectorAll('#prod-grid input:checked').forEach(cb => produits.push('• ' + cb.value));
+  const note = document.getElementById('c-note').value.trim();
+  if (!produits.length) { alert('Sélectionnez au moins un produit.'); return; }
+  let msg = 'Commande — ' + (currentUser || '') + '\n\n' + produits.join('\n');
+  if (note) msg += '\n\n' + note;
+  window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg), '_blank');
+}
+</script>
+</body>
+</html>
